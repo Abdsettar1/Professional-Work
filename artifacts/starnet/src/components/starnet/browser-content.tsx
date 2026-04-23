@@ -6,6 +6,7 @@ import Dashboard from "./dashboard"
 import SearchResults from "./search-results"
 import MessagingApp from "./messaging/messaging-app"
 import { Web2Viewer } from "./web2-viewer"
+import { CreatorSanctum } from "@/components/creator/CreatorSanctum"
 import type { LiquidIdentityData, FlowTransaction } from "@/lib/starnet/core"
 
 interface BrowserContentProps {
@@ -13,21 +14,29 @@ interface BrowserContentProps {
   identity: LiquidIdentityData
   transactions: FlowTransaction[]
   onNavigate: (url: string) => void
+  onOpenAppStore?: () => void
 }
 
-export default function BrowserContent({ url, identity, transactions, onNavigate }: BrowserContentProps) {
-  const [contentType, setContentType] = useState<"home" | "search" | "web" | "app" | "messages" | "browser">("home")
+export default function BrowserContent({ url, identity, transactions, onNavigate, onOpenAppStore }: BrowserContentProps) {
+  const [contentType, setContentType] = useState<
+    "home" | "search" | "web" | "app" | "messages" | "browser" | "creator"
+  >("home")
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
     setIsLoading(true)
-    setTimeout(() => {
+    const t = setTimeout(() => {
       if (url.startsWith("sgn://home") || url === "sgn://home") {
         setContentType("home")
       } else if (url.startsWith("sgn://search")) {
         setContentType("search")
       } else if (url.startsWith("sgn://messages")) {
         setContentType("messages")
+      } else if (url.startsWith("sgn://creator")) {
+        setContentType("creator")
+      } else if (url.startsWith("sgn://apps")) {
+        onOpenAppStore?.()
+        setContentType("home")
       } else if (url.startsWith("sgn://browser")) {
         setContentType("browser")
       } else if (url.startsWith("sgn://app/")) {
@@ -38,8 +47,9 @@ export default function BrowserContent({ url, identity, transactions, onNavigate
         setContentType("home")
       }
       setIsLoading(false)
-    }, 300)
-  }, [url])
+    }, 250)
+    return () => clearTimeout(t)
+  }, [url, onOpenAppStore])
 
   if (isLoading) {
     return (
@@ -92,6 +102,18 @@ export default function BrowserContent({ url, identity, transactions, onNavigate
           className="h-[calc(100vh-8rem)]"
         >
           <Web2Viewer initialUrl="" identity={identity} onNavigate={onNavigate} />
+        </motion.div>
+      )}
+
+      {contentType === "creator" && (
+        <motion.div
+          key="creator"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="min-h-[calc(100vh-8rem)]"
+        >
+          <CreatorSanctum />
         </motion.div>
       )}
 

@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Shield,
@@ -42,9 +42,10 @@ interface BrowserChromeProps {
   children: React.ReactNode
   identity: { id: string; flowBalance: number }
   onNavigate?: (url: string) => void
+  currentUrl?: string
 }
 
-export default function BrowserChrome({ children, identity, onNavigate }: BrowserChromeProps) {
+export default function BrowserChrome({ children, identity, onNavigate, currentUrl }: BrowserChromeProps) {
   const [tabs, setTabs] = useState<Tab[]>([
     {
       id: "1",
@@ -68,6 +69,29 @@ export default function BrowserChrome({ children, identity, onNavigate }: Browse
   const urlInputRef = useRef<HTMLInputElement>(null)
 
   const activeTab = tabs.find((t) => t.id === activeTabId)
+
+  useEffect(() => {
+    if (currentUrl && currentUrl !== activeTab?.url) {
+      setTabs((prev) =>
+        prev.map((tab) =>
+          tab.id === activeTabId
+            ? {
+                ...tab,
+                url: currentUrl,
+                title: currentUrl.startsWith("sgn://")
+                  ? "StarNet"
+                  : (() => {
+                      try { return new URL(currentUrl).hostname } catch { return "StarNet" }
+                    })(),
+                isSecure: currentUrl.startsWith("sgn://"),
+                content: currentUrl.startsWith("sgn://") ? "home" : "web",
+              }
+            : tab,
+        ),
+      )
+      setUrlInput(currentUrl)
+    }
+  }, [currentUrl])
 
   const handleNavigate = (url: string) => {
     if (!url) return

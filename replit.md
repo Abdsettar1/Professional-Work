@@ -27,6 +27,6 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 ## Artifacts
 
-- **starnet** (`artifacts/starnet`) — StarNet decentralized internet client. React 19 + Vite + Tailwind v4 + Radix + Framer Motion + sonner. Arabic RTL UI. Modules: Liquid Identity, Flow Economy, SGN Protocol, Smart Search, Value Engine, Cyber Police, App Engine, Web2 Bridge, Distributed DAG storage. Mounted at `/`.
+- **starnet** (`artifacts/starnet`) — StarNet decentralized internet client. React 19 + Vite + Tailwind v4 + Radix + Framer Motion + sonner. Arabic RTL UI. Modules: Liquid Identity, Flow Economy, SGN Protocol, Smart Search, Value Engine, Cyber Police, App Engine, Web2 Bridge, Distributed DAG storage. Mounted at `/`. Routing: `Home.tsx` owns a single `currentUrl` string; `BrowserChrome` is controlled via the `currentUrl` prop and reports navigation via `onNavigate`; `BrowserContent` resolves the URL to one of `home`/`search`/`messages`/`creator`/`browser`/`web` and renders the matching screen. `sgn://apps` opens the AppStore modal.
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
