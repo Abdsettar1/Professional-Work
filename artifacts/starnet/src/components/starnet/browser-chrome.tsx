@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import { flowVpn, type CircuitStats } from "@/lib/starnet/vpn/flow-vpn"
 import {
   Shield,
   Lock,
@@ -66,9 +67,16 @@ export default function BrowserChrome({ children, identity, onNavigate, currentU
   }>({ show: false, type: "secure" })
   const [history, setHistory] = useState<string[]>(["sgn://home"])
   const [historyIndex, setHistoryIndex] = useState(0)
+  const [vpnStats, setVpnStats] = useState<CircuitStats>(() => flowVpn.getStats())
   const urlInputRef = useRef<HTMLInputElement>(null)
 
+  useEffect(() => flowVpn.subscribe(setVpnStats), [])
+
   const activeTab = tabs.find((t) => t.id === activeTabId)
+  const vpnActive = vpnStats.state === "ready" || vpnStats.state === "rotating"
+  const vpnBuilding = vpnStats.state === "building" || vpnStats.state === "rotating"
+  const onVpnPage = activeTab?.url.startsWith("sgn://vpn") ?? false
+  const vpnExitHop = vpnStats.hops.find((h) => h.role === "exit")
 
   useEffect(() => {
     if (currentUrl && currentUrl !== activeTab?.url) {
@@ -333,6 +341,19 @@ export default function BrowserChrome({ children, identity, onNavigate, currentU
           )}
         </div>
 
+        {/* Mobile FlowVPN Button */}
+        <button
+          onClick={() => handleNavigate("sgn://vpn")}
+          className={`flex md:hidden items-center justify-center w-9 h-9 rounded-lg border transition-all ${
+            vpnActive
+              ? "bg-violet-500/15 border-violet-400/40 text-violet-300"
+              : "bg-[#0d1117] border-[#1e293b]/50 text-slate-400"
+          }`}
+          aria-label="FlowVPN"
+        >
+          <Lock className={`w-4 h-4 ${vpnActive ? "drop-shadow-[0_0_6px_rgba(167,139,250,0.8)]" : ""}`} />
+        </button>
+
         {/* Mobile Flow Balance */}
         <div className="flex md:hidden items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[#0d1117] border border-[#1e293b]/50">
           <Zap className="w-3.5 h-3.5 text-teal-400" />
@@ -341,15 +362,69 @@ export default function BrowserChrome({ children, identity, onNavigate, currentU
 
         {/* Right Actions - Hidden on mobile */}
         <div className="hidden md:flex items-center gap-1">
+          {/* FlowVPN — Hero Button */}
+          <motion.button
+            onClick={() => handleNavigate("sgn://vpn")}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            className={`relative flex items-center gap-2 h-9 pl-2.5 pr-3 rounded-xl border overflow-hidden transition-colors duration-300 ${
+              onVpnPage
+                ? "bg-violet-500/20 border-violet-400/60 text-violet-100"
+                : vpnActive
+                  ? "bg-gradient-to-r from-violet-500/15 via-fuchsia-500/10 to-violet-500/15 border-violet-400/40 text-violet-200 hover:border-violet-300/70"
+                  : "bg-[#0d1117] border-[#1e293b]/70 text-slate-300 hover:border-violet-500/40 hover:text-violet-200"
+            }`}
+            title={vpnActive ? `FlowVPN — ${vpnStats.exitCountry ?? ""}` : "FlowVPN — اضغط للفتح"}
+          >
+            {vpnActive && (
+              <motion.span
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-r from-violet-500/0 via-violet-400/20 to-violet-500/0"
+                animate={{ x: ["-100%", "100%"] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
+              />
+            )}
+            <span className="relative flex items-center justify-center w-5 h-5">
+              <Lock
+                className={`w-4 h-4 transition-all ${
+                  vpnActive ? "drop-shadow-[0_0_6px_rgba(167,139,250,0.9)]" : ""
+                }`}
+              />
+              {vpnActive && (
+                <motion.span
+                  aria-hidden
+                  className="absolute -inset-1 rounded-full border border-violet-300/50"
+                  animate={{ scale: [1, 1.6, 1], opacity: [0.6, 0, 0.6] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+                />
+              )}
+            </span>
+            <span className="relative text-[11px] font-bold tracking-wider">FlowVPN</span>
+            {vpnActive && vpnExitHop && (
+              <span className="relative text-base leading-none" aria-hidden>
+                {vpnExitHop.flag}
+              </span>
+            )}
+            {vpnBuilding && !vpnActive && (
+              <Loader2 className="relative w-3.5 h-3.5 animate-spin text-violet-300" />
+            )}
+            <span
+              className={`relative w-1.5 h-1.5 rounded-full ${
+                vpnActive
+                  ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse"
+                  : vpnBuilding
+                    ? "bg-amber-400 animate-pulse"
+                    : "bg-slate-500"
+              }`}
+            />
+          </motion.button>
+
+          <div className="w-px h-5 bg-[#1e293b] mx-1" />
           <button className="p-2 rounded-lg hover:bg-[#0d1117] transition-colors">
             <Star className="w-4 h-4 text-slate-400" />
           </button>
           <button className="p-2 rounded-lg hover:bg-[#0d1117] transition-colors">
             <Download className="w-4 h-4 text-slate-400" />
-          </button>
-          <button className="p-2 rounded-lg hover:bg-[#0d1117] transition-colors relative">
-            <Shield className="w-4 h-4 text-teal-400" />
-            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
           </button>
           <div className="w-px h-5 bg-[#1e293b] mx-1" />
           <button
