@@ -23,5 +23,10 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
+- `pnpm --filter @workspace/starnet run typecheck` — typecheck StarNet client
+
+## Artifacts
+
+- **starnet** (`artifacts/starnet`) — StarNet decentralized internet client. React 19 + Vite + Tailwind v4 + Radix + Framer Motion + sonner. Arabic RTL UI. Modules: Liquid Identity, Flow Economy, SGN Protocol, Smart Search, Value Engine, Cyber Police, App Engine, Web2 Bridge, Distributed DAG storage. Mounted at `/`.
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
