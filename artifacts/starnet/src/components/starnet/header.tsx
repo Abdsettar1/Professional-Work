@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { Shield, Zap, Bell, Settings, Menu } from "lucide-react"
+import { useState, useEffect } from "react"
+import { Shield, Zap, Bell, Settings, Menu, Lock } from "lucide-react"
 import type { LiquidIdentityData } from "@/lib/starnet/core"
+import { flowVpn, type CircuitStats } from "@/lib/starnet/vpn/flow-vpn"
 import SettingsPanel from "./settings-panel"
 
 interface HeaderProps {
@@ -12,6 +13,11 @@ interface HeaderProps {
 
 export default function Header({ identity, balance }: HeaderProps) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [vpnStats, setVpnStats] = useState<CircuitStats>(() => flowVpn.getStats())
+
+  useEffect(() => flowVpn.subscribe(setVpnStats), [])
+
+  const vpnActive = vpnStats.state === "ready" || vpnStats.state === "rotating"
 
   return (
     <>
@@ -31,10 +37,21 @@ export default function Header({ identity, balance }: HeaderProps) {
             </div>
           </div>
 
-          {/* Center - Connection Status */}
-          <div className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-[#16162a] border border-[#2d2d5a]">
-            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs text-[#8888aa] font-mono">Connected to Network</span>
+          {/* Center - VPN Status */}
+          <div
+            className={`hidden md:flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
+              vpnActive
+                ? "bg-emerald-500/10 border-emerald-500/30"
+                : "bg-[#16162a] border-[#2d2d5a]"
+            }`}
+          >
+            <Lock className={`w-3.5 h-3.5 ${vpnActive ? "text-emerald-300" : "text-[#55557a]"}`} />
+            <div className={`w-2 h-2 rounded-full ${vpnActive ? "bg-emerald-400 animate-pulse" : "bg-[#55557a]"}`} />
+            <span className={`text-xs font-mono ${vpnActive ? "text-emerald-200" : "text-[#8888aa]"}`}>
+              {vpnActive
+                ? `FlowVPN · ${vpnStats.exitCountry ?? ""}`
+                : "FlowVPN OFF"}
+            </span>
           </div>
 
           {/* Right Actions */}

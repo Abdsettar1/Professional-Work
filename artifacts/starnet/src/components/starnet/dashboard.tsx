@@ -174,7 +174,7 @@ export default function Dashboard({ identity, transactions, onNavigate }: Dashbo
             <div className="flex flex-wrap items-center gap-2 mt-4">
               {[
                 { icon: MessageSquare, label: "الرسائل", color: "#14b8a6", url: "sgn://messages" },
-                { icon: Shield, label: "المنشأ", color: "#10b981", url: "sgn://creator" },
+                { icon: Lock, label: "FlowVPN", color: "#a78bfa", url: "sgn://vpn" },
                 { icon: Globe, label: "تصفح", color: "#3b82f6", url: "sgn://browser" },
                 { icon: Zap, label: "التطبيقات", color: "#14b8a6", url: "sgn://apps" },
               ].map((item) => (

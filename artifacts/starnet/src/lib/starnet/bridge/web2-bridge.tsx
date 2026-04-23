@@ -282,9 +282,29 @@ class Web2BridgeClass {
         }
       }
 
-      // Simulate fetching content through proxy
-      // In real implementation, this would use a secure proxy server
-      const content = await this.fetchThroughProxy(url, opts)
+      // If FlowVPN is active, route the fetch through the onion circuit.
+      // Otherwise (and only if the kill switch permits) hit the proxy directly.
+      const { flowVpn } = await import("@/lib/starnet/vpn/flow-vpn")
+      let content: string
+      if (flowVpn.isActive()) {
+        const result = await flowVpn.relay(url, async (exitUrl) => {
+          const body = await this.fetchThroughProxy(exitUrl, opts)
+          return { status: 200, body }
+        })
+        content = result.body
+      } else if (flowVpn.isKillSwitchBlocking()) {
+        return {
+          success: false,
+          url,
+          blockedTrackers: 0,
+          blockedAds: 0,
+          blockedCookies: 0,
+          loadTime: performance.now() - startTime,
+          error: "تم حظر الطلب بواسطة مفتاح القتل (Kill Switch). فعّل دائرة FlowVPN أولاً.",
+        }
+      } else {
+        content = await this.fetchThroughProxy(url, opts)
+      }
 
       // Count blocked items
       const blockedTrackers = opts.removeTrackers ? analysis.trackers.length : 0

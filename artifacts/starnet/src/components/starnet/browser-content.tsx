@@ -7,6 +7,7 @@ import SearchResults from "./search-results"
 import MessagingApp from "./messaging/messaging-app"
 import { Web2Viewer } from "./web2-viewer"
 import { CreatorSanctum } from "@/components/creator/CreatorSanctum"
+import VpnPanel from "./vpn/vpn-panel"
 import type { LiquidIdentityData, FlowTransaction } from "@/lib/starnet/core"
 
 interface BrowserContentProps {
@@ -19,7 +20,7 @@ interface BrowserContentProps {
 
 export default function BrowserContent({ url, identity, transactions, onNavigate, onOpenAppStore }: BrowserContentProps) {
   const [contentType, setContentType] = useState<
-    "home" | "search" | "web" | "app" | "messages" | "browser" | "creator"
+    "home" | "search" | "web" | "app" | "messages" | "browser" | "creator" | "vpn"
   >("home")
   const [isLoading, setIsLoading] = useState(false)
 
@@ -34,6 +35,8 @@ export default function BrowserContent({ url, identity, transactions, onNavigate
         setContentType("messages")
       } else if (url.startsWith("sgn://creator")) {
         setContentType("creator")
+      } else if (url.startsWith("sgn://vpn")) {
+        setContentType("vpn")
       } else if (url.startsWith("sgn://apps")) {
         onOpenAppStore?.()
         setContentType("home")
@@ -102,6 +105,17 @@ export default function BrowserContent({ url, identity, transactions, onNavigate
           className="h-[calc(100vh-8rem)]"
         >
           <Web2Viewer initialUrl="" identity={identity} onNavigate={onNavigate} />
+        </motion.div>
+      )}
+
+      {contentType === "vpn" && (
+        <motion.div
+          key="vpn"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <VpnPanel />
         </motion.div>
       )}
 
