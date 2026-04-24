@@ -636,6 +636,8 @@ export type GrantReason =
   | "security_report"
   | "network_contribution"
   | "governance_participation"
+  | "site_visit_reward"
+  | "site_publish_bonus"
 
 export type ServiceType =
   | "message_priority"
@@ -657,6 +659,8 @@ class FlowEconomy {
     security_report: 50,
     network_contribution: 30,
     governance_participation: 5,
+    site_visit_reward: 0.01,
+    site_publish_bonus: 5,
   }
 
   private serviceCosts: Record<ServiceType, number> = {
@@ -763,6 +767,57 @@ class FlowEconomy {
     } catch (error) {
       logger.log("ERROR", "FlowEconomy", "Failed to consume flow", error)
       throw new FlowError("Failed to consume flow", error)
+    }
+  }
+
+  async transfer(fromId: string, toId: string, amount: number, reason: string): Promise<FlowTransaction> {
+    try {
+      if (!fromId || !toId || amount <= 0 || !reason) {
+        throw new FlowError("Invalid transfer parameters")
+      }
+      if (fromId === toId) {
+        throw new FlowError("Cannot transfer to self")
+      }
+      const fromBalance = this.ledger.get(fromId)
+      if (!fromBalance || fromBalance.balance < amount) {
+        throw new FlowError(`Insufficient flow balance for transfer (need ${amount})`)
+      }
+      const toBalance = this.ledger.get(toId) || {
+        identityId: toId,
+        balance: 0,
+        totalEarned: 0,
+        totalSpent: 0,
+        lastUpdated: Date.now(),
+      }
+      const transaction: FlowTransaction = {
+        id: await cryptoEngine.generateIdentityId(),
+        type: "transfer",
+        amount,
+        reason,
+        fromId,
+        toId,
+        timestamp: Date.now(),
+        hash: "",
+        previousHash: this.genesisHash,
+      }
+      transaction.hash = await this.hashTransaction(transaction)
+      this.transactions.push(transaction)
+
+      fromBalance.balance -= amount
+      fromBalance.totalSpent += amount
+      fromBalance.lastUpdated = Date.now()
+      this.ledger.set(fromId, fromBalance)
+
+      toBalance.balance += amount
+      toBalance.totalEarned += amount
+      toBalance.lastUpdated = Date.now()
+      this.ledger.set(toId, toBalance)
+
+      logger.log("INFO", "FlowEconomy", `Transferred ${amount} flow ${fromId}→${toId} for ${reason}`)
+      return transaction
+    } catch (error) {
+      logger.log("ERROR", "FlowEconomy", "Failed to transfer flow", error)
+      throw new FlowError("Failed to transfer flow", error)
     }
   }
 

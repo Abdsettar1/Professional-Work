@@ -8,6 +8,9 @@ import MessagingApp from "./messaging/messaging-app"
 import { Web2Viewer } from "./web2-viewer"
 import { CreatorSanctum } from "@/components/creator/CreatorSanctum"
 import VpnPanel from "./vpn/vpn-panel"
+import SiteViewer from "./sites/site-viewer"
+import DeveloperPortal from "@/pages/DeveloperPortal"
+import { isSgnSiteUrl } from "@/lib/starnet/sites/site-resolver"
 import type { LiquidIdentityData, FlowTransaction } from "@/lib/starnet/core"
 
 interface BrowserContentProps {
@@ -20,7 +23,7 @@ interface BrowserContentProps {
 
 export default function BrowserContent({ url, identity, transactions, onNavigate, onOpenAppStore }: BrowserContentProps) {
   const [contentType, setContentType] = useState<
-    "home" | "search" | "web" | "app" | "messages" | "browser" | "creator" | "vpn"
+    "home" | "search" | "web" | "app" | "messages" | "browser" | "creator" | "vpn" | "developer" | "site"
   >("home")
   const [isLoading, setIsLoading] = useState(false)
 
@@ -37,6 +40,8 @@ export default function BrowserContent({ url, identity, transactions, onNavigate
         setContentType("creator")
       } else if (url.startsWith("sgn://vpn")) {
         setContentType("vpn")
+      } else if (url.startsWith("sgn://developer") || url.startsWith("sgn://sites")) {
+        setContentType("developer")
       } else if (url.startsWith("sgn://apps")) {
         onOpenAppStore?.()
         setContentType("home")
@@ -44,6 +49,8 @@ export default function BrowserContent({ url, identity, transactions, onNavigate
         setContentType("browser")
       } else if (url.startsWith("sgn://app/")) {
         setContentType("app")
+      } else if (isSgnSiteUrl(url)) {
+        setContentType("site")
       } else if (url.startsWith("http://") || url.startsWith("https://")) {
         setContentType("web")
       } else {
@@ -116,6 +123,29 @@ export default function BrowserContent({ url, identity, transactions, onNavigate
           exit={{ opacity: 0 }}
         >
           <VpnPanel />
+        </motion.div>
+      )}
+
+      {contentType === "developer" && (
+        <motion.div
+          key="developer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <DeveloperPortal identity={identity} onNavigate={onNavigate} />
+        </motion.div>
+      )}
+
+      {contentType === "site" && (
+        <motion.div
+          key={`site-${url}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="h-[calc(100vh-8rem)] relative"
+        >
+          <SiteViewer url={url} identityId={identity.id} onNavigate={onNavigate} />
         </motion.div>
       )}
 

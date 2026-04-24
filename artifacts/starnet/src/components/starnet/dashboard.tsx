@@ -13,6 +13,7 @@ import type { LiquidIdentityData, FlowTransaction } from "@/lib/starnet/core"
 import { flowEconomy } from "@/lib/starnet/core"
 import { toast } from "sonner"
 import {
+  Code2,
   Lock,
   Globe,
   Shield,
@@ -175,6 +176,7 @@ export default function Dashboard({ identity, transactions, onNavigate }: Dashbo
               {[
                 { icon: MessageSquare, label: "الرسائل", color: "#14b8a6", url: "sgn://messages" },
                 { icon: Lock, label: "FlowVPN", color: "#a78bfa", url: "sgn://vpn" },
+                { icon: Code2, label: "نشر موقع", color: "#d946ef", url: "sgn://developer" },
                 { icon: Globe, label: "تصفح", color: "#3b82f6", url: "sgn://browser" },
                 { icon: Zap, label: "التطبيقات", color: "#14b8a6", url: "sgn://apps" },
               ].map((item) => (
