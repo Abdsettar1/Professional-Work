@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { Shield, AlertTriangle, Globe, Lock, Unlock, Eye, EyeOff, RefreshCw, Zap, X, Check } from "lucide-react"
 import { web2Bridge, type SiteAnalysis, type BridgeResult } from "@/lib/starnet/bridge/web2-bridge"
 import type { LiquidIdentityData } from "@/lib/starnet/core"
+import SitesDirectory from "./sites/sites-directory"
 
 interface Web2ViewerProps {
   initialUrl: string
@@ -132,28 +133,7 @@ export function Web2Viewer({ initialUrl, identity, onNavigate }: Web2ViewerProps
       {/* Content Area */}
       <div className="flex-1 overflow-auto">
         {!url && !analysis && (
-          <div className="flex flex-col items-center justify-center h-full p-8">
-            <div className="w-20 h-20 rounded-2xl bg-[#0d1117] border border-[#1e293b] flex items-center justify-center mb-6">
-              <Globe className="w-10 h-10 text-teal-400" />
-            </div>
-            <h2 className="text-xl font-semibold text-white mb-2">متصفح الويب الآمن</h2>
-            <p className="text-slate-400 text-center max-w-md mb-6">
-              تصفح الويب التقليدي بأمان مع حماية كاملة من التتبع والإعلانات
-            </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {[
-                { icon: Shield, label: "حماية كاملة", color: "#10b981" },
-                { icon: Eye, label: "لا تتبع", color: "#14b8a6" },
-                { icon: Lock, label: "تشفير", color: "#3b82f6" },
-                { icon: Zap, label: "سرعة", color: "#f59e0b" },
-              ].map(({ icon: Icon, label, color }) => (
-                <div key={label} className="p-3 rounded-xl bg-[#0d1117] border border-[#1e293b] text-center">
-                  <Icon className="w-6 h-6 mx-auto mb-2" style={{ color }} />
-                  <span className="text-xs text-slate-400">{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <SitesDirectory identityId={identity.id} onNavigate={(u) => onNavigate?.(u)} />
         )}
 
         {isLoading && (
